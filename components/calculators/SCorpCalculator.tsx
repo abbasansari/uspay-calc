@@ -4,14 +4,14 @@ import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { BadgeCheck, Briefcase, UserRound } from "lucide-react";
-import { FILING_STATUSES, FilingStatus, stateByCode } from "@/data/taxData2026";
+import { FILING_STATUSES, FilingStatus, STATE_CODES, stateByCode } from "@/data/taxData2026";
 import {
   calcTakeHome,
   calcSelfEmployment,
   calcSCorp,
   fmtUSD,
 } from "@/lib/taxEngine";
-import { useUrlParams } from "@/lib/useUrlParams";
+import { enumParam, numParam, useUrlParams } from "@/lib/useUrlParams";
 import { downloadPdfReport } from "@/lib/pdfReport";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import Card from "@/components/ui/Card";
@@ -23,7 +23,7 @@ import AdSlot from "@/components/ui/AdSlot";
 import MobileSummaryBar from "@/components/ui/MobileSummaryBar";
 import { useChartColors } from "@/components/ui/useChartColors";
 import CalculatorSkeleton, { ChartSkeleton } from "@/components/ui/CalculatorSkeleton";
-import { MoneyInput, StateSelect, PdfDownloadButton } from "./shared";
+import { MoneyInput, StateSelect, PdfDownloadButton, ShareLinkButton, CopySummaryButton } from "./shared";
 
 // recharts is heavy — load the chart chunk on demand with a skeleton fallback.
 const SCorpCompareChart = dynamic(() => import("./charts/SCorpCompareChart"), {
@@ -36,15 +36,27 @@ const num = (s: string | undefined, d: number) => {
   return Number.isFinite(n) && s !== undefined && s !== "" ? n : d;
 };
 
+const FILING_IDS = FILING_STATUSES.map((f) => f.id);
+
 export default function SCorpCalculator() {
-  const { params, setParam, mounted } = useUrlParams({
-    revenue: "150000",
-    expenses: "30000",
-    status: "single",
-    state: "TX",
-    salary: "70000",
-    payroll: "2500",
-  });
+  const { params, setParam, mounted, shareUrl } = useUrlParams(
+    {
+      revenue: "150000",
+      expenses: "30000",
+      status: "single",
+      state: "TX",
+      salary: "70000",
+      payroll: "2500",
+    },
+    {
+      revenue: numParam(150000, { max: 50_000_000 }),
+      expenses: numParam(30000, { max: 50_000_000 }),
+      status: enumParam(FILING_IDS, "single"),
+      state: enumParam(STATE_CODES, "TX"),
+      salary: numParam(70000, { max: 10_000_000 }),
+      payroll: numParam(2500, { max: 1_000_000 }),
+    },
+  );
 
   const revenue = num(params.revenue, 150000);
   const expenses = Math.min(num(params.expenses, 30000), revenue);
@@ -149,6 +161,25 @@ export default function SCorpCalculator() {
     });
   };
 
+  const buildSummary = () => {
+    const label = FILING_STATUSES.find((f) => f.id === status)?.label ?? status;
+    const sc = result.scorp;
+    const bestAlt = Math.max(result.w2.net, result.sole.netTakeHome);
+    const savingsText =
+      result.savingsVsBest >= 0
+        ? `+${fmtUSD(result.savingsVsBest)} estimated annual savings (net of admin costs)`
+        : `−${fmtUSD(Math.abs(result.savingsVsBest))} — S-Corp costs more than the best alternative`;
+    return [
+      "USPayCalc — 1099 vs W-2 / S-Corp Estimate (2026)",
+      `Gross revenue ${fmtUSD(revenue)} − expenses ${fmtUSD(expenses)} = net profit ${fmtUSD(profit)}`,
+      `Profile: ${label} · ${state.name} (${state.code})`,
+      `S-Corp split: reasonable salary ${fmtUSD(sc.salary)} + distributions ${fmtUSD(sc.distribution)} · payroll/admin ${fmtUSD(payrollCost)}`,
+      `Net take-home — S-Corp ${fmtUSD(sc.netTakeHome)} vs best alternative ${fmtUSD(bestAlt)}`,
+      savingsText,
+      `Share: ${shareUrl}`,
+    ].join("\n");
+  };
+
   if (!mounted) return <CalculatorSkeleton variant="scorp" />;
 
   return (
@@ -234,7 +265,7 @@ export default function SCorpCalculator() {
                 title="Estimated S-Corp Savings"
                 subtitle="Net take-home vs. the better of W-2 or sole prop"
                 right={
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
                     {result.savingsVsBest > 0 ? (
                       <span className="flex items-center gap-1 rounded-full bg-accent-50 px-2.5 py-1 text-xs font-semibold text-accent">
                         <BadgeCheck className="h-3.5 w-3.5" aria-hidden /> Winner
@@ -243,6 +274,8 @@ export default function SCorpCalculator() {
                       <span className="rounded-full bg-navy-100 px-2.5 py-1 text-xs font-semibold text-navy-600">Not best</span>
                     )}
                     <PdfDownloadButton onGenerate={downloadReport} />
+                    <ShareLinkButton url={shareUrl} />
+                    <CopySummaryButton getText={buildSummary} />
                   </div>
                 }
               >

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, Info } from "lucide-react";
-import { FILING_STATUSES, FilingStatus, stateByCode } from "@/data/taxData2026";
+import { FILING_STATUSES, FilingStatus, STATE_CODES, stateByCode } from "@/data/taxData2026";
 import {
   calcFederal,
   calcFica,
@@ -13,7 +13,7 @@ import {
   fmtUSD,
   fmtPct,
 } from "@/lib/taxEngine";
-import { useUrlParams } from "@/lib/useUrlParams";
+import { enumParam, numParam, useUrlParams } from "@/lib/useUrlParams";
 import { downloadPdfReport } from "@/lib/pdfReport";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import Card from "@/components/ui/Card";
@@ -25,7 +25,7 @@ import AdSlot from "@/components/ui/AdSlot";
 import MobileSummaryBar from "@/components/ui/MobileSummaryBar";
 import { useChartColors } from "@/components/ui/useChartColors";
 import CalculatorSkeleton, { ChartSkeleton } from "@/components/ui/CalculatorSkeleton";
-import { MoneyInput, StateSelect, ResultRow, PdfDownloadButton } from "./shared";
+import { MoneyInput, StateSelect, ResultRow, PdfDownloadButton, ShareLinkButton, CopySummaryButton } from "./shared";
 
 // recharts is heavy — load the chart chunk on demand with a skeleton fallback.
 const RsuVestChart = dynamic(() => import("./charts/RsuVestChart"), {
@@ -38,17 +38,31 @@ const num = (s: string | undefined, d: number) => {
   return Number.isFinite(n) && s !== undefined && s !== "" ? n : d;
 };
 
+const FILING_IDS = FILING_STATUSES.map((f) => f.id);
+
 export default function RsuCalculator() {
-  const { params, setParam, mounted } = useUrlParams({
-    salary: "150000",
-    status: "single",
-    state: "CA",
-    vest: "50000",
-    wh: "22",
-    isoShares: "0",
-    isoStrike: "10",
-    isoFmv: "50",
-  });
+  const { params, setParam, mounted, shareUrl } = useUrlParams(
+    {
+      salary: "150000",
+      status: "single",
+      state: "CA",
+      vest: "50000",
+      wh: "22",
+      isoShares: "0",
+      isoStrike: "10",
+      isoFmv: "50",
+    },
+    {
+      salary: numParam(150000, { max: 10_000_000 }),
+      status: enumParam(FILING_IDS, "single"),
+      state: enumParam(STATE_CODES, "CA"),
+      vest: numParam(50000, { max: 500_000 }),
+      wh: enumParam(["22", "37"], "22"),
+      isoShares: numParam(0, { max: 1_000_000 }),
+      isoStrike: numParam(10, { max: 100_000 }),
+      isoFmv: numParam(50, { max: 100_000 }),
+    },
+  );
 
   const salary = num(params.salary, 150000);
   const status = (params.status as FilingStatus) || "single";
@@ -160,6 +174,31 @@ export default function RsuCalculator() {
     });
   };
 
+  const buildSummary = () => {
+    const label = FILING_STATUSES.find((f) => f.id === status)?.label ?? status;
+    const gapText =
+      result.gap > 0
+        ? `Under-withheld — est. ${fmtUSD(result.gap)} extra owed at filing`
+        : result.gap < 0
+          ? `Over-withheld — est. ${fmtUSD(-result.gap)} refund at filing`
+          : "Withholding covers the estimated tax";
+    const lines = [
+      "USPayCalc — RSU & Equity Tax Estimate (2026)",
+      `Base salary: ${fmtUSD(salary)} · ${label} · ${state.name} (${state.code})`,
+      `Annual RSU vest: ${fmtUSD(vest)} · supplemental withholding ${fmtPct(whRate, 0)}`,
+      `Estimated tax on vest: ${fmtUSD(result.actualTax)} (federal ${fmtUSD(result.fedDelta)} · state ${fmtUSD(result.stateDelta)} · FICA ${fmtUSD(result.ficaDelta)})`,
+      `Withheld at vest: ${fmtUSD(result.withheld)} · ${gapText}`,
+      `Net cash after vest & withholding: ${fmtUSD(result.netCash)}`,
+    ];
+    if (result.spread > 0) {
+      lines.push(
+        `ISO AMT: bargain element ${fmtUSD(result.spread)} · est. AMT owed ${fmtUSD(result.amt.amtOwed)}`,
+      );
+    }
+    lines.push(`Share: ${shareUrl}`);
+    return lines.join("\n");
+  };
+
   if (!mounted) return <CalculatorSkeleton variant="rsu" />;
 
   return (
@@ -253,12 +292,14 @@ export default function RsuCalculator() {
                 title="Tax Surprise Gap"
                 subtitle="Actual tax on the vest minus supplemental withholding"
                 right={
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
                     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${result.gap > 0 ? "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-300" : "border-transparent bg-accent-50 text-accent"}`}>
                       {result.gap > 0 && <AlertTriangle className="h-3.5 w-3.5" aria-hidden />}
                       {result.gap > 0 ? "Under-withheld" : "Over-withheld"}
                     </span>
                     <PdfDownloadButton onGenerate={downloadReport} />
+                    <ShareLinkButton url={shareUrl} />
+                    <CopySummaryButton getText={buildSummary} />
                   </div>
                 }
               >

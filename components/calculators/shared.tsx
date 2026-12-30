@@ -1,8 +1,52 @@
 "use client";
 
-import { useState } from "react";
-import { Download, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Download, Link2, Loader2 } from "lucide-react";
 import { STATES } from "@/data/taxData2026";
+
+const secondaryBtnClass =
+  "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-navy-900 shadow-sm transition-colors hover:bg-navy-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40 disabled:cursor-wait disabled:opacity-60 dark:hover:bg-slate-800";
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fall through to legacy path
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function useCopiedFeedback() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+    },
+    [],
+  );
+  const flash = () => {
+    setCopied(true);
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 2000);
+  };
+  return { copied, flash };
+}
 
 interface StateSelectProps {
   value: string;
@@ -94,7 +138,7 @@ export function PdfDownloadButton({ onGenerate, label = "Download PDF" }: PdfDow
           setLoading(false);
         }
       }}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-navy-900 shadow-sm transition-colors hover:bg-navy-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40 disabled:cursor-wait disabled:opacity-60 dark:hover:bg-slate-800"
+      className={secondaryBtnClass}
     >
       {loading ? (
         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
@@ -102,6 +146,61 @@ export function PdfDownloadButton({ onGenerate, label = "Download PDF" }: PdfDow
         <Download className="h-3.5 w-3.5" aria-hidden />
       )}
       {loading ? "Generating…" : label}
+    </button>
+  );
+}
+
+interface ShareLinkButtonProps {
+  // Canonical share URL built from live calculator state. Falls back to the
+  // current location when omitted.
+  url?: string;
+}
+
+export function ShareLinkButton({ url }: ShareLinkButtonProps) {
+  const { copied, flash } = useCopiedFeedback();
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        const ok = await copyText(url ?? window.location.href);
+        if (ok) flash();
+      }}
+      className={secondaryBtnClass}
+      aria-label="Copy shareable link to this calculation"
+    >
+      {copied ? (
+        <Check className="h-3.5 w-3.5 text-accent" aria-hidden />
+      ) : (
+        <Link2 className="h-3.5 w-3.5" aria-hidden />
+      )}
+      {copied ? "Link copied!" : "Share link"}
+    </button>
+  );
+}
+
+interface CopySummaryButtonProps {
+  getText: () => string;
+  label?: string;
+}
+
+export function CopySummaryButton({ getText, label = "Copy summary" }: CopySummaryButtonProps) {
+  const { copied, flash } = useCopiedFeedback();
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        const ok = await copyText(getText());
+        if (ok) flash();
+      }}
+      className={secondaryBtnClass}
+      aria-label="Copy a plain-text summary of these results"
+    >
+      {copied ? (
+        <Check className="h-3.5 w-3.5 text-accent" aria-hidden />
+      ) : (
+        <Copy className="h-3.5 w-3.5" aria-hidden />
+      )}
+      {copied ? "Copied!" : label}
     </button>
   );
 }

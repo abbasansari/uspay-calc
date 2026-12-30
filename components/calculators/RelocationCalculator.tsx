@@ -4,9 +4,9 @@ import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Home, TrendingUp, Wallet } from "lucide-react";
-import { FILING_STATUSES, FilingStatus, stateByCode } from "@/data/taxData2026";
+import { FILING_STATUSES, FilingStatus, STATE_CODES, stateByCode } from "@/data/taxData2026";
 import { calcRelocation, fmtUSD, fmtPct } from "@/lib/taxEngine";
-import { useUrlParams } from "@/lib/useUrlParams";
+import { enumParam, numParam, optionalNumParam, useUrlParams } from "@/lib/useUrlParams";
 import { downloadPdfReport } from "@/lib/pdfReport";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
 import Card from "@/components/ui/Card";
@@ -16,7 +16,7 @@ import RelocationMethodology from "@/components/methodology/RelocationMethodolog
 import MobileSummaryBar from "@/components/ui/MobileSummaryBar";
 import { useChartColors } from "@/components/ui/useChartColors";
 import CalculatorSkeleton, { ChartSkeleton } from "@/components/ui/CalculatorSkeleton";
-import { MoneyInput, StateSelect, PdfDownloadButton } from "./shared";
+import { MoneyInput, StateSelect, PdfDownloadButton, ShareLinkButton, CopySummaryButton } from "./shared";
 
 // recharts is heavy — load the chart chunk on demand with a skeleton fallback.
 const RelocationCompareChart = dynamic(() => import("./charts/RelocationCompareChart"), {
@@ -31,14 +31,25 @@ const num = (s: string | undefined, d: number) => {
 
 const BASE_RENT = 1600; // estimated national-average monthly rent
 
+const FILING_IDS = FILING_STATUSES.map((f) => f.id);
+
 export default function RelocationCalculator() {
-  const { params, setParam, mounted } = useUrlParams({
-    income: "120000",
-    status: "single",
-    from: "CA",
-    to: "TX",
-    rent: "",
-  });
+  const { params, setParam, mounted, shareUrl } = useUrlParams(
+    {
+      income: "120000",
+      status: "single",
+      from: "CA",
+      to: "TX",
+      rent: "",
+    },
+    {
+      income: numParam(120000, { max: 10_000_000 }),
+      status: enumParam(FILING_IDS, "single"),
+      from: enumParam(STATE_CODES, "CA"),
+      to: enumParam(STATE_CODES, "TX"),
+      rent: optionalNumParam(20_000),
+    },
+  );
 
   const income = num(params.income, 120000);
   const status = (params.status as FilingStatus) || "single";
@@ -120,6 +131,26 @@ export default function RelocationCalculator() {
     });
   };
 
+  const buildSummary = () => {
+    const label = FILING_STATUSES.find((f) => f.id === status)?.label ?? status;
+    const deltaSign = (n: number) => (n >= 0 ? "+" : "−") + fmtUSD(Math.abs(n));
+    const rentSign = rentDelta <= 0 ? "−" : "+";
+    const rentText =
+      `${fmtUSD(rentFrom, { compact: true })} → ${fmtUSD(rentTo, { compact: true })}/mo ` +
+      `(${rentSign}${fmtUSD(Math.abs(rentDelta), { compact: true })}/mo)` +
+      (rentOverride !== null ? " — custom rent override" : " (cost-of-living estimate)");
+    return [
+      "USPayCalc — State-to-State Relocation Estimate (2026)",
+      `Annual income ${fmtUSD(income)} · ${label}`,
+      `${fromState.name} (${fromState.code}) → ${toState.name} (${toState.code})`,
+      `Tax delta: ${deltaSign(result.taxDelta)} · net take-home delta: ${deltaSign(result.netDelta)}/yr`,
+      `Estimated rent: ${rentText}`,
+      `Purchasing-power delta (COL-adjusted): ${deltaSign(result.purchasingPowerDelta)}`,
+      `Net take-home: ${fmtUSD(result.from.net)} → ${fmtUSD(result.to.net)}/yr`,
+      `Share: ${shareUrl}`,
+    ].join("\n");
+  };
+
   if (!mounted) return <CalculatorSkeleton variant="relocation" />;
 
   const improved = result.netDelta >= 0;
@@ -198,12 +229,14 @@ export default function RelocationCalculator() {
                 title="Take-Home Delta"
                 subtitle={`${fromState.name} → ${toState.name}`}
                 right={
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
                     <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${improved ? "bg-accent-50 text-accent" : "bg-amber-50 text-amber-700 dark:bg-amber-100 dark:text-amber-600"}`}>
                       {improved ? <TrendingUp className="h-3.5 w-3.5" aria-hidden /> : <Wallet className="h-3.5 w-3.5" aria-hidden />}
                       {improved ? "You keep more" : "You keep less"}
                     </span>
                     <PdfDownloadButton onGenerate={downloadReport} />
+                    <ShareLinkButton url={shareUrl} />
+                    <CopySummaryButton getText={buildSummary} />
                   </div>
                 }
               >
