@@ -8,9 +8,8 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return ogCard({
     kicker: "Free · Private · Instant",
-    title: "Know exactly what your paycheck is worth.",
-    subtitle:
-      "RSU & equity tax, 1099 vs W-2 / S-Corp savings, and state relocation take-home — real 2026 brackets, zero signup.",
+    title: "USPayCalc — 2026 US Tax & Relocation Calculators",
+    subtitle: "RSU/Equity • 1099 vs. W-2 S-Corp • State Relocation",
     bars: [80, 140, 200, 270],
   });
 }
