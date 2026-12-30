@@ -248,7 +248,7 @@ export default function SCorpCalculator() {
             </div>
           </Card>
 
-          <AdSlot label="Advertisement — Sidebar 300×250" />
+          <AdSlot slot="sidebar" />
         </motion.div>
 
         <motion.div

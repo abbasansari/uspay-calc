@@ -79,8 +79,8 @@ export default function HomeClient() {
         ))}
       </div>
 
-      <AdSlot label="Advertisement — Leaderboard 728×90" className="mt-10 hidden sm:flex" />
-      <AdSlot label="Advertisement — Mobile Banner" className="mt-6 sm:hidden" />
+      <AdSlot slot="leaderboard" className="mt-10 hidden sm:flex" />
+      <AdSlot slot="mobile-banner" className="mt-6 sm:hidden" />
     </div>
   );
 }

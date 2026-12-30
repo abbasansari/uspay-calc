@@ -22,7 +22,7 @@ All three calculators share the same architecture:
 - **Mobile summary bar.** A sticky `MobileSummaryBar` shows the headline metric (tax gap / S-Corp savings / take-home delta) on small screens.
 - **FAQ + JSON-LD.** Each calculator ships a curated FAQ (`components/ui/Faq.tsx`) plus a matching `FAQPage` JSON-LD script for SEO.
 - **Methodology accordions.** Collapsible `#methodology` sections (`components/methodology/`) explain every assumption and cite the constants used.
-- **Ad slots.** `AdSlot` placeholders reserve space for future advertising.
+- **Ad slots.** `AdSlot` renders a real ad unit only when ads are enabled and configured via env vars (see below); otherwise it returns `null` and reserves no space.
 - **Dark mode.** `next-themes` powers the light/dark toggle; all colors use the navy/indigo/accent token palette in `tailwind.config.ts`.
 
 ## Feature: URL query-param state syncing (shareable links)
@@ -61,6 +61,20 @@ Each result card header has a compact secondary **"Share link"** button (`ShareL
 ## Feature: PDF report export
 
 `lib/pdfReport.ts` generates a branded PDF (USPayCalc header, inputs table, highlight callout, breakdown sections via `jspdf-autotable`). `jspdf` is **dynamically imported on click**, so it never affects initial page load. Each calculator's "Download PDF" button shows a spinner while generating.
+
+## Configuration
+
+Ad slots (`components/ui/AdSlot.tsx`, config in `lib/ads.ts`) render nothing by default. To enable AdSense, set these env vars and rebuild:
+
+```bash
+NEXT_PUBLIC_ADS_ENABLED=true
+NEXT_PUBLIC_ADS_CLIENT=ca-pub-XXXXXXXXXXXXXXXX   # AdSense publisher id
+NEXT_PUBLIC_AD_LEADERBOARD_ID=1234567890          # home leaderboard
+NEXT_PUBLIC_AD_MOBILE_BANNER_ID=1234567891        # home mobile banner
+NEXT_PUBLIC_AD_SIDEBAR_ID=1234567892              # calculator sidebar 300x250
+```
+
+A slot only renders when the global flag, publisher id, and that slot's unit id are all present; if the ad network reports the slot unfilled it self-hides so no blank gaps remain.
 
 ## Calculator details
 

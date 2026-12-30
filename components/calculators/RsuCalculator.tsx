@@ -274,7 +274,7 @@ export default function RsuCalculator() {
             )}
           </Card>
 
-          <AdSlot label="Advertisement — Sidebar 300×250" />
+          <AdSlot slot="sidebar" />
         </motion.div>
 
         {/* Results */}
