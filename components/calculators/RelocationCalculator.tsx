@@ -125,7 +125,7 @@ export default function RelocationCalculator() {
   const improved = result.netDelta >= 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 pb-28 sm:px-6 lg:pb-16">
+    <div className="mx-auto max-w-6xl px-4 pt-8 pb-32 sm:px-6 lg:pb-16">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}>
         <h1 className="text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">
           State-to-State Relocation Calculator
@@ -228,9 +228,13 @@ export default function RelocationCalculator() {
 
               {/* Side-by-side states */}
               <Card title="Side-by-Side" subtitle="Same income, different state tax & cost of living">
-                <div className="grid grid-cols-2 gap-3">
-                  <StateSummary state={fromState} result={result.from} rent={rentFrom} accent={false} />
-                  <StateSummary state={toState} result={result.to} rent={rentTo} accent={true} />
+                <div className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0">
+                  <div className="w-[78%] shrink-0 snap-start sm:w-auto">
+                    <StateSummary state={fromState} result={result.from} rent={rentFrom} accent={false} />
+                  </div>
+                  <div className="w-[78%] shrink-0 snap-start sm:w-auto">
+                    <StateSummary state={toState} result={result.to} rent={rentTo} accent={true} />
+                  </div>
                 </div>
                 <div className="mt-3 space-y-0.5 divide-y divide-hairline/60 border-t border-hairline/70 pt-1">
                   <div className="flex justify-between py-1.5 text-sm">

@@ -163,7 +163,7 @@ export default function RsuCalculator() {
   if (!mounted) return <CalculatorSkeleton variant="rsu" />;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-8 pb-28 sm:px-6 lg:pb-16">
+    <div className="mx-auto max-w-6xl px-4 pt-8 pb-32 sm:px-6 lg:pb-16">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}>
         <h1 className="text-2xl font-semibold tracking-tight text-navy-900 sm:text-3xl">
           RSU & Equity Compensation Tax Calculator
@@ -254,7 +254,8 @@ export default function RsuCalculator() {
                 subtitle="Actual tax on the vest minus supplemental withholding"
                 right={
                   <div className="flex items-center gap-2">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${result.gap > 0 ? "bg-amber-50 text-amber-700 dark:bg-amber-100 dark:text-amber-600" : "bg-accent-50 text-accent"}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${result.gap > 0 ? "border-amber-300 bg-amber-100 text-amber-800 dark:border-amber-400/40 dark:bg-amber-400/15 dark:text-amber-300" : "border-transparent bg-accent-50 text-accent"}`}>
+                      {result.gap > 0 && <AlertTriangle className="h-3.5 w-3.5" aria-hidden />}
                       {result.gap > 0 ? "Under-withheld" : "Over-withheld"}
                     </span>
                     <PdfDownloadButton onGenerate={downloadReport} />

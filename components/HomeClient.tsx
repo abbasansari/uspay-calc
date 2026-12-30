@@ -40,7 +40,7 @@ export default function HomeClient() {
       <motion.section
         {...fadeUp}
         transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-        className="pt-14 pb-10 text-center"
+        className="pt-20 pb-10 text-center sm:pt-24"
       >
         <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-hairline bg-card px-3 py-1 text-xs font-medium text-navy-600">
           <Wallet className="h-3.5 w-3.5 text-accent" aria-hidden />
@@ -71,7 +71,7 @@ export default function HomeClient() {
               </span>
               <h2 className="text-[15px] font-semibold text-navy-900">{tool.title}</h2>
               <p className="mt-1.5 flex-1 text-sm leading-relaxed text-navy-500">{tool.desc}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-indigo transition-transform duration-200 group-hover:translate-x-0.5">
+              <span className="mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-indigo px-4 text-sm font-medium text-white transition-all duration-200 group-hover:bg-indigo-600 group-active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo sm:w-auto">
                 Open calculator <ArrowRight className="h-4 w-4" aria-hidden />
               </span>
             </Link>

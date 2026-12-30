@@ -63,7 +63,7 @@ function Footer() {
   return (
     <footer className="border-t border-hairline bg-card transition-colors duration-200">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <span className="mb-4 inline-flex items-center rounded-lg dark:bg-white dark:px-1.5 dark:py-1 dark:shadow-sm">
+        <span className="inline-flex items-center rounded-lg dark:bg-white dark:px-1.5 dark:py-1 dark:shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/uspaycalc-logo.svg"
@@ -73,7 +73,8 @@ function Footer() {
             className="h-6 w-auto object-contain"
           />
         </span>
-        <p className="max-w-3xl text-xs leading-relaxed text-navy-500">
+        <div className="my-5 border-t border-hairline" aria-hidden="true" />
+        <p className="max-w-3xl text-[13px] leading-relaxed text-navy-500">
           <strong className="font-semibold text-navy-700">Disclaimer:</strong> USPayCalc
           provides estimates for general educational and financial-planning purposes only.
           Results are approximations based on 2026 federal constants and simplified state tax
@@ -81,7 +82,7 @@ function Footer() {
           deduction, credit, or local tax. Consult a qualified CPA or tax professional before
           making financial decisions.
         </p>
-        <p className="mt-3 text-xs text-navy-400">
+        <p className="mt-4 text-xs leading-relaxed text-navy-400">
           © {new Date().getFullYear()} USPayCalc. All calculations run 100% in your browser.
         </p>
       </div>
