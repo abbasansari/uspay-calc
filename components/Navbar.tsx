@@ -41,15 +41,22 @@ export default function Navbar() {
           href="/"
           className="flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo"
         >
-          {/* Wordmark text inside the SVG is dark — give it a light chip in dark mode. */}
-          <span className="flex items-center rounded-lg dark:bg-white dark:px-1.5 dark:py-1 dark:shadow-sm">
+          <span className="flex items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/uspaycalc-logo.svg"
               alt="USPayCalc"
               width={280}
               height={64}
-              className="h-7 w-auto object-contain sm:h-8"
+              className="h-7 w-auto object-contain sm:h-8 dark:hidden"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/uspaycalc-logo-dark.svg"
+              alt="USPayCalc"
+              width={280}
+              height={64}
+              className="hidden h-7 w-auto object-contain sm:h-8 dark:block"
             />
           </span>
         </Link>

@@ -63,14 +63,22 @@ function Footer() {
   return (
     <footer className="border-t border-hairline bg-card transition-colors duration-200">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <span className="inline-flex items-center rounded-lg dark:bg-white dark:px-1.5 dark:py-1 dark:shadow-sm">
+        <span className="inline-flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/uspaycalc-logo.svg"
             alt="USPayCalc"
             width={280}
             height={64}
-            className="h-6 w-auto object-contain"
+            className="h-6 w-auto object-contain dark:hidden"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/uspaycalc-logo-dark.svg"
+            alt="USPayCalc"
+            width={280}
+            height={64}
+            className="hidden h-6 w-auto object-contain dark:block"
           />
         </span>
         <div className="my-5 border-t border-hairline" aria-hidden="true" />
