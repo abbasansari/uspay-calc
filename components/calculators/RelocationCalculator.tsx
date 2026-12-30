@@ -17,6 +17,7 @@ import MobileSummaryBar from "@/components/ui/MobileSummaryBar";
 import { useChartColors } from "@/components/ui/useChartColors";
 import CalculatorSkeleton, { ChartSkeleton } from "@/components/ui/CalculatorSkeleton";
 import { MoneyInput, StateSelect, PdfDownloadButton, ShareLinkButton, CopySummaryButton } from "./shared";
+import { RELOC_FAQS } from "@/data/faqs";
 
 // recharts is heavy — load the chart chunk on demand with a skeleton fallback.
 const RelocationCompareChart = dynamic(() => import("./charts/RelocationCompareChart"), {
@@ -318,7 +319,6 @@ export default function RelocationCalculator() {
         <Faq items={RELOC_FAQS} />
       </motion.div>
       <RelocationMethodology />
-      <FaqJsonLd />
     </div>
   );
 }
@@ -365,39 +365,4 @@ function StateSummary({
   );
 }
 
-const RELOC_FAQS = [
-  {
-    q: "Which states have no income tax?",
-    a: "Alaska, Florida, Nevada, New Hampshire (wages), South Dakota, Tennessee, Texas, Washington (wages), and Wyoming levy no state income tax on wages. Washington does tax long-term capital gains at 7%, and NH taxes interest & dividends — both excluded here.",
-  },
-  {
-    q: "Why does my take-home sometimes rise even in a higher-tax state?",
-    a: "A higher nominal salary in an expensive state can outpace the extra tax — our 'purchasing power' metric adjusts net pay by the cost-of-living index, so you see whether the raise actually buys more.",
-  },
-  {
-    q: "Are local income taxes included?",
-    a: "State brackets are included, but most local/municipal income taxes (e.g., NYC, Philadelphia, Ohio cities, Colorado cities) are not — they're noted per-state where common. Your actual bill may be higher in those jurisdictions.",
-  },
-  {
-    q: "How is purchasing power calculated?",
-    a: "Net take-home is divided by the state's cost-of-living index (US average = 100). A $100k net in a COL-80 state buys roughly 25% more than the same net in a COL-125 state.",
-  },
-];
 
-function FaqJsonLd() {
-  const json = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: RELOC_FAQS.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }}
-    />
-  );
-}

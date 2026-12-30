@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "About USPayCalc — Free, Private Tax Calculators",
   description:
     "USPayCalc builds fast, free, privacy-first US personal finance calculators. Learn how our 2026 tax estimates work and why your data never leaves your browser.",
+  alternates: {
+    canonical: "/about",
+  },
   openGraph: {
     siteName: "USPayCalc",
     type: "website",

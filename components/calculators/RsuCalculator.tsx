@@ -26,6 +26,7 @@ import MobileSummaryBar from "@/components/ui/MobileSummaryBar";
 import { useChartColors } from "@/components/ui/useChartColors";
 import CalculatorSkeleton, { ChartSkeleton } from "@/components/ui/CalculatorSkeleton";
 import { MoneyInput, StateSelect, ResultRow, PdfDownloadButton, ShareLinkButton, CopySummaryButton } from "./shared";
+import { RSU_FAQS } from "@/data/faqs";
 
 // recharts is heavy — load the chart chunk on demand with a skeleton fallback.
 const RsuVestChart = dynamic(() => import("./charts/RsuVestChart"), {
@@ -379,44 +380,6 @@ export default function RsuCalculator() {
         <Faq items={RSU_FAQS} />
       </motion.div>
       <RsuMethodology />
-      <FaqJsonLd />
     </div>
-  );
-}
-
-const RSU_FAQS = [
-  {
-    q: "Why is my RSU tax bill bigger than what was withheld?",
-    a: "Employers withhold supplemental wages at a flat 22% (or 37% over $1M), but your actual rate depends on your total income. If your salary plus the vest pushes you into a higher bracket — or you live in a high-tax state — the real rate on the vest can exceed withholding, leaving a balance due at filing.",
-  },
-  {
-    q: "Are RSUs taxed when they vest or when they settle?",
-    a: "RSUs are taxed as ordinary income at vest/settlement when shares are delivered, based on the fair market value on that date. The spread between grant price and vest value is not separately taxed — the full vest value is ordinary income.",
-  },
-  {
-    q: "Do RSUs trigger the Alternative Minimum Tax?",
-    a: "No. RSUs create ordinary income, not AMT preference items. AMT exposure typically comes from ISO exercises (the bargain element) or large itemized deductions — not from RSU vests.",
-  },
-  {
-    q: "Should I sell RSU shares immediately after vesting?",
-    a: "Selling immediately ('sell to cover' or same-day sale) locks in the tax liability and avoids concentration risk in your employer's stock. Holding shares converts future gains into capital gains treatment, but adds market risk.",
-  },
-];
-
-function FaqJsonLd() {
-  const json = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: RSU_FAQS.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }}
-    />
   );
 }

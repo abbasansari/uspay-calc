@@ -16,6 +16,7 @@ const TOOLS = [
 const SECONDARY = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
 ];
 
 const ALL_LINKS = [...TOOLS, ...SECONDARY];

@@ -119,7 +119,7 @@ export function ogCard({ kicker, title, subtitle, bars = [90, 150, 210, 260] }: 
             paddingTop: 24,
           }}
         >
-          <div style={{ fontSize: 20, color: "#64748B" }}>uspaycalc.com</div>
+          <div style={{ fontSize: 20, color: "#64748B" }}>uspaycalc.online</div>
           <div style={{ fontSize: 20, color: "#64748B" }}>2026 US Tax Estimates · Free · Private</div>
         </div>
       </div>

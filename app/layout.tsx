@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import ThemeProvider from "@/components/ThemeProvider";
+import { SITE_URL } from "@/lib/site";
+import { JsonLd, organizationJsonLd, webSiteJsonLd } from "@/lib/jsonLd";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrains = JetBrains_Mono({
@@ -12,7 +15,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://uspaycalc.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "USPayCalc — Free US Tax & Pay Calculators",
     template: "%s | USPayCalc",
@@ -28,6 +31,9 @@ export const metadata: Metadata = {
     "take home pay",
     "AMT calculator",
   ],
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     siteName: "USPayCalc",
     type: "website",
@@ -54,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>{children}</main>
           <Footer />
         </ThemeProvider>
+        <JsonLd data={organizationJsonLd()} />
+        <JsonLd data={webSiteJsonLd()} />
       </body>
     </html>
   );
@@ -82,6 +90,17 @@ function Footer() {
           />
         </span>
         <div className="my-5 border-t border-hairline" aria-hidden="true" />
+        <nav aria-label="Footer" className="my-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <Link href="/about" className="text-navy-500 transition-colors hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo">
+            About
+          </Link>
+          <Link href="/contact" className="text-navy-500 transition-colors hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo">
+            Contact
+          </Link>
+          <Link href="/privacy" className="text-navy-500 transition-colors hover:text-navy-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo">
+            Privacy Policy
+          </Link>
+        </nav>
         <p className="max-w-3xl text-[13px] leading-relaxed text-navy-500">
           <strong className="font-semibold text-navy-700">Disclaimer:</strong> USPayCalc
           provides estimates for general educational and financial-planning purposes only.

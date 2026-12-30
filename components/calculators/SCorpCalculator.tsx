@@ -24,6 +24,7 @@ import MobileSummaryBar from "@/components/ui/MobileSummaryBar";
 import { useChartColors } from "@/components/ui/useChartColors";
 import CalculatorSkeleton, { ChartSkeleton } from "@/components/ui/CalculatorSkeleton";
 import { MoneyInput, StateSelect, PdfDownloadButton, ShareLinkButton, CopySummaryButton } from "./shared";
+import { SCORP_FAQS } from "@/data/faqs";
 
 // recharts is heavy — load the chart chunk on demand with a skeleton fallback.
 const SCorpCompareChart = dynamic(() => import("./charts/SCorpCompareChart"), {
@@ -350,7 +351,6 @@ export default function SCorpCalculator() {
         <Faq items={SCORP_FAQS} />
       </motion.div>
       <SCorpMethodology />
-      <FaqJsonLd />
     </div>
   );
 }
@@ -389,39 +389,4 @@ function ScenarioCard({
   );
 }
 
-const SCORP_FAQS = [
-  {
-    q: "When does an S-Corp actually save money?",
-    a: "An S-Corp election typically pays off once net profit exceeds roughly $40–60k/year, because you only pay FICA (15.3%) on a reasonable salary instead of the full profit — like a sole proprietor does. Below that threshold, payroll and CPA costs can erase the benefit.",
-  },
-  {
-    q: "What is a 'reasonable salary' for an S-Corp?",
-    a: "The IRS requires S-Corp owner-employees to pay themselves a salary comparable to what they'd earn as an employee doing the same job. Courts have upheld ranges roughly 40–60% of net profit for many small businesses, but it varies by industry — when in doubt, aim for the lower end defensibly and document your reasoning.",
-  },
-  {
-    q: "How is S-Corp income taxed differently from 1099 income?",
-    a: "Both are pass-through income taxed at ordinary federal rates. The difference is payroll tax: sole proprietors pay 15.3% self-employment tax on ~92% of profit, while S-Corp owners pay FICA only on their salary; distributions avoid payroll tax entirely.",
-  },
-  {
-    q: "What are the hidden costs of running an S-Corp?",
-    a: "Expect $1,500–$5,000/year for payroll processing and a corporate tax return (Form 1120-S) prepared by a CPA, plus state franchise taxes in some states (e.g., CA $800 minimum). Factor these into the salary-vs-savings tradeoff.",
-  },
-];
 
-function FaqJsonLd() {
-  const json = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: SCORP_FAQS.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }}
-    />
-  );
-}

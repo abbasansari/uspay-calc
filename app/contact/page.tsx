@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Contact USPayCalc — Bugs, Features & Support",
   description:
     "Report a calculation bug, request a new tax calculator or state, or ask a question. Reach the USPayCalc team by email, WhatsApp, or the contact form.",
+  alternates: {
+    canonical: "/contact",
+  },
   openGraph: {
     siteName: "USPayCalc",
     type: "website",

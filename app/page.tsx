@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Free US Tax Calculators — RSU, S-Corp & Relocation",
   description:
     "Compare take-home pay across filing statuses, estimate RSU withholding gaps and AMT exposure, model S-Corp savings vs 1099, and see how moving states changes your paycheck. Free, instant, private.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     siteName: "USPayCalc",
     type: "website",
