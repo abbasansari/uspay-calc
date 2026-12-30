@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --canvas: 248 250 252;        /* #F8FAFC Cool Alabaster */
+  --card: 255 255 255;          /* #FFFFFF */
+  --muted: 241 245 249;         /* #F1F5F9 Slate 100 */
+  --hairline: 226 232 240;      /* #E2E8F0 */
+  --line: 203 213 225;          /* #CBD5E1 Slate 300 — input/card borders */
+  --navy-50: 248 250 252;
+  --navy-100: 241 245 249;
+  --navy-200: 226 232 240;
+  --navy-300: 203 213 225;
+  --navy-400: 148 163 184;
+  --navy-500: 100 116 139;      /* #64748B muted text */
+  --navy-600: 71 85 105;
+  --navy-700: 51 65 85;         /* #334155 secondary text */
+  --navy-800: 30 41 59;
+  --navy-900: 15 23 42;         /* #0F172A primary text */
+  --navy-950: 2 6 23;
+  --accent-50: 236 253 245;     /* #ECFDF5 emerald banner */
+  --accent-100: 167 243 208;    /* #A7F3D0 emerald border */
+  --coral-50: 254 242 242;      /* #FEF2F2 crimson error bg */
+  --coral-100: 254 226 226;     /* #FEE2E2 */
+  --indigo-50: 239 246 255;     /* #EFF6FF trust blue tint */
+  --indigo-100: 219 234 255;    /* #DBEAFE */
+  --amber-50: 255 251 235;      /* #FFFBEB warning bg */
+  --amber-100: 254 243 199;     /* #FEF3C7 */
+  --slider-track: 226 232 240;
+  --glass: 255 255 255;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: 9 13 22;
+  --card: 17 24 39;
+  --muted: 30 41 59;
+  --hairline: 30 41 59;
+  --line: 51 65 85;
+  --navy-50: 15 23 42;
+  --navy-100: 30 41 59;
+  --navy-200: 51 65 85;
+  --navy-300: 71 85 105;
+  --navy-400: 100 116 139;
+  --navy-500: 148 163 184;
+  --navy-600: 203 213 225;
+  --navy-700: 226 232 240;
+  --navy-800: 241 245 249;
+  --navy-900: 248 250 252;
+  --navy-950: 2 6 23;
+  --accent-50: 4 47 38;
+  --accent-100: 6 60 50;
+  --coral-50: 58 20 32;
+  --coral-100: 76 26 40;
+  --indigo-50: 23 37 84;
+  --indigo-100: 30 58 138;
+  --amber-50: 69 26 3;
+  --amber-100: 120 53 15;
+  --slider-track: 30 41 59;
+  --glass: 17 24 39;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  @apply bg-canvas text-navy-900 font-sans;
+  overflow-x: clip;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Tabular numbers for all dynamic currency/percent values */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Hide scrollbars on horizontally scrollable nav */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom range slider */
+input[type="range"].slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(var(--slider-track));
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"].slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgb(var(--card));
+  border: 2px solid #1d4ed8;
+  box-shadow: 0 1px 3px rgba(2, 6, 23, 0.25);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms;
+}
+input[type="range"].slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+}
+input[type="range"].slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgb(var(--card));
+  border: 2px solid #1d4ed8;
+  box-shadow: 0 1px 3px rgba(2, 6, 23, 0.25);
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+input[type="range"].slider::-moz-range-thumb:hover {
+  transform: scale(1.15);
+}
+input[type="range"].slider:focus-visible {
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.25);
+}
+
+/* Number inputs: hide spinners */
+input.no-spinner::-webkit-outer-spin-button,
+input.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input.no-spinner {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Frosted glass navbar */
+.glass {
+  background: rgb(var(--glass) / 0.85);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  transition: background-color 200ms ease;
+}
+
+/* ---- Dark-mode form control safety net ---- */
+/* Native widgets (select popups, scrollbars, caret) follow color-scheme */
+.dark select,
+.dark select option {
+  color-scheme: dark;
+}
+
+/* Explicit option colors so dropdown popups are never light-on-light */
+.dark option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  caret-color: #f8fafc;
+}
+
+/* Kill the browser's yellow/white autofill override in dark mode */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark textarea:-webkit-autofill,
+.dark textarea:-webkit-autofill:hover,
+.dark textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc;
+  -webkit-box-shadow: 0 0 0 1000px #1e293b inset;
+  caret-color: #f8fafc;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Ensure focused fields keep a dark surface + light text in dark mode */
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+  color: #f8fafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

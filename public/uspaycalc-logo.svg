@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 64" width="280" height="64" fill="none">
+  <g>
+    <rect width="64" height="64" rx="14" fill="#0B132B" />
+    <path
+      d="M27 17H45C46.6569 17 48 18.3431 48 20V25M48 36V44C48 45.6569 46.6569 47 45 47H27C25.3431 47 24 45.6569 24 44V41"
+      stroke="#10B981"
+      stroke-width="3.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <rect x="30" y="32" width="4" height="4" rx="1" fill="#10B981" />
+    <rect x="37" y="32" width="4" height="4" rx="1" fill="#10B981" />
+    <rect x="30" y="39" width="4" height="4" rx="1" fill="#10B981" />
+    <rect x="37" y="39" width="4" height="4" rx="1" fill="#10B981" />
+    <path
+      d="M36 24.5L40.5 29L51 18.5"
+      stroke="#34D399"
+      stroke-width="3.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M19 14V50"
+      stroke="#10B981"
+      stroke-width="3.4"
+      stroke-linecap="round"
+    />
+    <path
+      d="M24.5 22.5C24.5 19.8 22.1 18 19 18C15.9 18 13.5 19.7 13.5 22.2C13.5 24.8 15.7 26.1 19 27C22.3 27.9 24.8 29.2 24.8 32.1C24.8 34.8 22.3 36.8 19 36.8C15.6 36.8 13.2 34.9 13.2 32.1"
+      stroke="#10B981"
+      stroke-width="3.6"
+      stroke-linecap="round"
+    />
+  </g>
+  <text
+    x="80"
+    y="42"
+    font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    font-size="31"
+    letter-spacing="-0.8"
+  >
+    <tspan font-weight="700" fill="#0F172A">USPay</tspan><tspan font-weight="500" fill="#64748B">Calc</tspan>
+  </text>
+</svg>
