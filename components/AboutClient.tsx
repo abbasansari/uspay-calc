@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Coins, Database, Lock, MapPin, ShieldCheck, TrendingDown } from "lucide-react";
+import { ArrowRight, Coins, Database, FileDown, Link2, Lock, MapPin, ShieldCheck, Smartphone, TrendingDown } from "lucide-react";
 import Card from "@/components/ui/Card";
 
 const fadeUp = {
@@ -46,6 +46,24 @@ const PRINCIPLES = [
     icon: Database,
     title: "Transparent sources",
     desc: "Built on published 2026 federal brackets, standard deductions, FICA caps, and AMT constants, plus a structured dataset of all 50 states' income tax structures.",
+  },
+];
+
+const FEATURES = [
+  {
+    icon: Link2,
+    title: "Shareable links",
+    desc: "Every input is encoded in the URL — bookmark a scenario or send it to a coworker and they see exactly what you see.",
+  },
+  {
+    icon: FileDown,
+    title: "PDF & summary export",
+    desc: "Export a clean summary of your results to share with a CPA, financial advisor, or anyone helping you plan.",
+  },
+  {
+    icon: Smartphone,
+    title: "Mobile-first",
+    desc: "Designed for thumbs and small screens — sliders, charts, and exports all work smoothly at 375px and up.",
   },
 ];
 
@@ -145,6 +163,39 @@ export default function AboutClient() {
               <Link href="/relocation-calculator#methodology" className="font-medium text-indigo underline-offset-2 hover:underline">state relocation</Link>.
             </p>
           </div>
+        </Card>
+      </motion.section>
+
+      {/* Key features */}
+      <motion.section {...fadeUp} transition={{ duration: 0.35, delay: 0.25, ease: [0.23, 1, 0.32, 1] }} className="mt-8">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {FEATURES.map((f) => (
+            <Card key={f.title} className="h-full">
+              <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-navy-50">
+                <f.icon className="h-5 w-5 text-indigo" aria-hidden />
+              </span>
+              <h2 className="text-[15px] font-semibold text-navy-900">{f.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-navy-500">{f.desc}</p>
+            </Card>
+          ))}
+        </div>
+      </motion.section>
+
+      {/* CTA */}
+      <motion.section {...fadeUp} transition={{ duration: 0.35, delay: 0.3, ease: [0.23, 1, 0.32, 1] }} className="mt-10">
+        <Card className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-navy-900">Questions, feedback, or spotted an error?</h2>
+            <p className="mt-1 text-sm text-navy-500">
+              Tax-rate updates, feature ideas, and bug reports are always welcome.
+            </p>
+          </div>
+          <Link
+            href="/contact"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-indigo px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-indigo-600 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo focus-visible:ring-offset-2"
+          >
+            Contact us <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         </Card>
       </motion.section>
     </div>

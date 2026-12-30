@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 import { Bug, Check, Copy, Lightbulb, Mail, MessageCircle, Phone, Send } from "lucide-react";
 import Card from "@/components/ui/Card";
 
@@ -10,7 +11,14 @@ const PHONE = "+923334137679";
 const PHONE_DISPLAY = "+92 333 4137679";
 const WHATSAPP = "https://wa.me/923334137679";
 
-const TOPICS = ["Report a Bug", "Request a Feature", "General Inquiry"] as const;
+const TOPICS = [
+  "Report a Bug",
+  "Tax Rate Update",
+  "Request a Feature",
+  "Partnership / Advertising",
+  "Privacy Question",
+  "General Inquiry",
+] as const;
 type Topic = (typeof TOPICS)[number];
 
 const fadeUp = {
@@ -132,6 +140,25 @@ export default function ContactClient() {
             Suggest a feature <ArrowSend />
           </span>
         </motion.button>
+
+        <motion.button
+          {...fadeUp}
+          transition={{ duration: 0.35, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}
+          onClick={() => pickTopic("General Inquiry")}
+          className="group rounded-2xl border border-hairline bg-card p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo/50 hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo dark:hover:shadow-none"
+        >
+          <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50">
+            <Mail className="h-5 w-5 text-indigo" aria-hidden />
+          </span>
+          <h2 className="text-[15px] font-semibold text-navy-900">Other inquiries</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-navy-500">
+            Tax-rate updates, partnership or advertising questions, and privacy concerns — pick
+            the matching topic in the form.
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo">
+            Send a message <ArrowSend />
+          </span>
+        </motion.button>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -178,7 +205,12 @@ export default function ContactClient() {
           </Card>
           <p className="px-1 text-xs leading-relaxed text-navy-400">
             We typically reply within 1–2 business days. For calculation questions, including your
-            inputs and expected vs. actual results helps us debug fastest.
+            inputs and expected vs. actual results helps us debug fastest. For privacy questions,
+            see our{" "}
+            <Link href="/privacy" className="font-medium text-indigo underline-offset-2 hover:underline">
+              Privacy Policy
+            </Link>
+            .
           </p>
         </motion.div>
 
