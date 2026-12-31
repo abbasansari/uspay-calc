@@ -110,12 +110,20 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-semibold text-navy-900">Analytics &amp; server logs</h2>
           <p className="mt-2 text-sm leading-relaxed text-navy-600">
-            We may use privacy-respecting, aggregated analytics to understand which calculators
-            are popular and to keep the site reliable. Like nearly all websites, our hosting
-            provider may keep standard, anonymous server logs (such as IP address, browser type,
-            and pages requested) for security, debugging, and traffic statistics. These logs are
-            not linked to your calculator inputs and are retained only as long as needed for those
-            purposes.
+            In production, we use <strong className="font-semibold text-navy-800">Google
+            Analytics 4 (GA4)</strong> to understand which calculators are popular and to keep
+            the site reliable. GA4 sets cookies such as <code>_ga</code> and{" "}
+            <code>_ga_*</code> that collect anonymized usage data (pages visited, approximate
+            region, device type) — they do not include your calculator inputs, which never leave
+            your browser. You can opt out of GA4 measurement by installing the{" "}
+            <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className={linkCls}>
+              Google Analytics Opt-out Browser Add-on
+            </a>{" "}
+            or by disabling cookies in your browser settings. Like nearly all websites, our
+            hosting provider may also keep standard, anonymous server logs (such as IP address,
+            browser type, and pages requested) for security, debugging, and traffic statistics.
+            These logs are not linked to your calculator inputs and are retained only as long as
+            needed for those purposes.
           </p>
         </section>
 
