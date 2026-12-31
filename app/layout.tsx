@@ -59,6 +59,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen">
+        {/* AdSense site-verification loader as a literal tag so it appears in
+            the initial SSR HTML for Google's crawler. Actual ad slots stay
+            disabled until NEXT_PUBLIC_ADS_ENABLED=true (see lib/ads.ts). */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7446415833404911"
+          crossOrigin="anonymous"
+        />
         <ThemeProvider>
           <Navbar />
           <main>{children}</main>
