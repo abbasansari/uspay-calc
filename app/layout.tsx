@@ -57,7 +57,7 @@ const IS_PROD = process.env.NODE_ENV === "production";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrains.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrains.variable} scroll-smooth`}>
       <body className="min-h-screen">
         {/* AdSense site-verification loader as a literal tag so it appears in
             the initial SSR HTML for Google's crawler. Actual ad slots stay
