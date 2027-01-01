@@ -265,8 +265,8 @@ export default function RsuCalculator() {
           <Card title="ISO Exercise (optional)" subtitle="Incentive stock options — AMT analysis">
             <div className="grid gap-4 sm:grid-cols-3">
               <MoneyInput id="iso-shares" label="Shares Exercised" value={isoShares} onChange={(v) => setParam("isoShares", String(v))} step={10} prefix="#" />
-              <MoneyInput id="iso-strike" label="Strike Price" value={isoStrike} onChange={(v) => setParam("isoStrike", String(v))} step={0.5} />
-              <MoneyInput id="iso-fmv" label="FMV at Exercise" value={isoFmv} onChange={(v) => setParam("isoFmv", String(v))} step={0.5} />
+              <MoneyInput id="iso-strike" label="Strike Price" value={isoStrike} onChange={(v) => setParam("isoStrike", String(v))} step={0.5} decimals={2} />
+              <MoneyInput id="iso-fmv" label="FMV at Exercise" value={isoFmv} onChange={(v) => setParam("isoFmv", String(v))} step={0.5} decimals={2} />
             </div>
             {result.spread > 0 && (
               <p className="mt-3 rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-600">

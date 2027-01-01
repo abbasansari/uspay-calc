@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck, Wallet } from "lucide-react";
-import { fmtUSD } from "@/lib/taxEngine";
+import { fmtUSD, roundedParts } from "@/lib/taxEngine";
 import { numParam, useUrlParams } from "@/lib/useUrlParams";
 import { downloadPdfReport } from "@/lib/pdfReport";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
@@ -16,10 +16,9 @@ import MobileSummaryBar from "@/components/ui/MobileSummaryBar";
 import CalculatorSkeleton from "@/components/ui/CalculatorSkeleton";
 import {
   MoneyInput,
-  PdfDownloadButton,
+  PdfPrintButton,
   ShareLinkButton,
   CopySummaryButton,
-  PrintButton,
   ResultRow,
 } from "./shared";
 import { HOURLY_FAQS } from "@/data/faqs";
@@ -77,13 +76,17 @@ export default function HourlyRateCalculator() {
 
   const segments = useMemo(() => {
     const g = Math.max(result.requiredGross, 1);
+    // Rounded segments sum exactly to the displayed gross total.
+    const alloc = roundedParts([takeHome, expenses, benefits, result.taxes], result.requiredGross);
     return [
-      { label: "Take-home pay", value: takeHome, pct: (takeHome / g) * 100, cls: "bg-indigo" },
-      { label: "Business expenses", value: expenses, pct: (expenses / g) * 100, cls: "bg-navy-300" },
-      { label: "Benefits / insurance", value: benefits, pct: (benefits / g) * 100, cls: "bg-navy-400/70" },
-      { label: "Estimated taxes", value: result.taxes, pct: (result.taxes / g) * 100, cls: "bg-amber-400" },
+      { label: "Take-home pay", value: alloc[0], pct: (alloc[0] / g) * 100, cls: "bg-indigo" },
+      { label: "Business expenses", value: alloc[1], pct: (alloc[1] / g) * 100, cls: "bg-navy-300" },
+      { label: "Benefits / insurance", value: alloc[2], pct: (alloc[2] / g) * 100, cls: "bg-navy-400/70" },
+      { label: "Estimated taxes", value: alloc[3], pct: (alloc[3] / g) * 100, cls: "bg-amber-400" },
     ];
   }, [result.requiredGross, result.taxes, takeHome, expenses, benefits]);
+
+  const keptPct = Math.min(100, Math.max(0, (takeHome / Math.max(result.requiredGross, 1)) * 100));
 
   const downloadReport = async () => {
     await downloadPdfReport({
@@ -156,7 +159,7 @@ export default function HourlyRateCalculator() {
         >
           <p className="flex items-start gap-1.5 px-1 text-xs leading-relaxed text-navy-400">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
-            100% private — all calculations run locally in your browser. Nothing is sent to a server or stored.
+            100% private — runs locally in your browser. Nothing is stored.
           </p>
 
           <Card title="Income Goals" subtitle="What you want to keep and what it costs">
@@ -225,10 +228,9 @@ export default function HourlyRateCalculator() {
                 subtitle="Minimum to hit your goals after taxes, expenses & time off"
                 right={
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    <PdfDownloadButton onGenerate={downloadReport} />
+                    <PdfPrintButton onGenerate={downloadReport} />
                     <ShareLinkButton url={shareUrl} />
                     <CopySummaryButton getText={buildSummary} />
-                    <PrintButton />
                   </div>
                 }
               >
@@ -245,12 +247,22 @@ export default function HourlyRateCalculator() {
                   <motion.div
                     className="h-full rounded-full bg-accent"
                     initial={{ width: 0 }}
-                    animate={{ width: `${Math.min(100, (takeHome / Math.max(result.requiredGross, 1)) * 100)}%` }}
+                    animate={{ width: `${keptPct}%` }}
                     transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
                   />
                 </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-navy-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+                    <span className="tnum font-medium text-navy-600">{keptPct.toFixed(1)}%</span> take-home
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-navy-200" aria-hidden />
+                    <span className="tnum font-medium text-navy-600">{(100 - keptPct).toFixed(1)}%</span> taxes, expenses &amp; benefits
+                  </span>
+                </div>
                 <p className="mt-1.5 text-[11px] text-navy-400">
-                  You keep about <span className="tnum font-medium text-navy-600">{Math.round((takeHome / Math.max(result.requiredGross, 1)) * 100)}%</span> of every dollar billed —
+                  You keep about <span className="tnum font-medium text-navy-600">{Math.round(keptPct)}%</span> of every dollar billed —
                   the rest covers taxes, expenses, and benefits.
                 </p>
               </Card>
@@ -281,7 +293,8 @@ export default function HourlyRateCalculator() {
                   ))}
                   <ResultRow label="Minimum gross revenue / year" value={fmtUSD(result.requiredGross)} tone="accent" />
                 </div>
-                <p className="mt-3 text-[11px] leading-relaxed text-navy-400">
+                <p className="mt-3 text-[11px] text-navy-400">Figures rounded to the nearest dollar.</p>
+                <p className="mt-2 text-[11px] leading-relaxed text-navy-400">
                   Assumes {result.billableWeeks} billable weeks ({52} − {vacationWeeks} unpaid) at{" "}
                   {billableHrs} hrs/week ≈ {result.annualHours.toLocaleString()} hours. Raise any
                   input to see rates update instantly.

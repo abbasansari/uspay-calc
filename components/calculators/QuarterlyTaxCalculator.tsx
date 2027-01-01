@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CalendarClock, ShieldCheck } from "lucide-react";
 import { FILING_STATUSES, FilingStatus, SE_NET_FACTOR, SS_WAGE_BASE_2026, STATE_CODES, stateByCode } from "@/data/taxData2026";
-import { calcFederal, calcState, fmtUSD } from "@/lib/taxEngine";
+import { calcFederal, calcState, fmtUSD, roundedParts } from "@/lib/taxEngine";
 import { enumParam, numParam, useUrlParams } from "@/lib/useUrlParams";
 import { downloadPdfReport } from "@/lib/pdfReport";
 import AnimatedNumber from "@/components/ui/AnimatedNumber";
@@ -18,10 +18,9 @@ import CalculatorSkeleton from "@/components/ui/CalculatorSkeleton";
 import {
   MoneyInput,
   StateSelect,
-  PdfDownloadButton,
+  PdfPrintButton,
   ShareLinkButton,
   CopySummaryButton,
-  PrintButton,
   ResultRow,
 } from "./shared";
 import { QUARTERLY_FAQS } from "@/data/faqs";
@@ -72,10 +71,17 @@ export default function QuarterlyTaxCalculator() {
     const federal = calcFederal(incomeBase, status);
     const stateRes = calcState(state, incomeBase, status);
     const totalTax = seTax + federal.federalTax + stateRes.stateTax;
-    return { seBase, ssPortion, medicarePortion, seTax, incomeBase, federal, stateRes, totalTax, quarterly: totalTax / 4 };
+    // Displayed line items are rounded so they sum exactly to the displayed total.
+    const parts = roundedParts([seTax, federal.federalTax, stateRes.stateTax]);
+    const seSplit = roundedParts([ssPortion, medicarePortion], parts[0]);
+    return { seBase, ssPortion, medicarePortion, seTax, incomeBase, federal, stateRes, totalTax, quarterly: totalTax / 4, parts, seSplit };
   }, [profit, w2, status, state]);
 
   const ssCapped = result.seBase > SS_WAGE_BASE_2026;
+  const taxSharePct = Math.min(
+    100,
+    Math.max(0, result.incomeBase > 0 ? (result.totalTax / result.incomeBase) * 100 : 0),
+  );
 
   const downloadReport = async () => {
     const filingLabel = FILING_STATUSES.find((f) => f.id === status)?.label ?? status;
@@ -148,7 +154,7 @@ export default function QuarterlyTaxCalculator() {
         >
           <p className="flex items-start gap-1.5 px-1 text-xs leading-relaxed text-navy-400">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
-            100% private — all calculations run locally in your browser. Nothing is sent to a server or stored.
+            100% private — runs locally in your browser. Nothing is stored.
           </p>
 
           <Card title="Business Income" subtitle="Net profit and other income">
@@ -196,10 +202,9 @@ export default function QuarterlyTaxCalculator() {
                 subtitle="Form 1040-ES · set aside each quarter"
                 right={
                   <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    <PdfDownloadButton onGenerate={downloadReport} />
+                    <PdfPrintButton onGenerate={downloadReport} />
                     <ShareLinkButton url={shareUrl} />
                     <CopySummaryButton getText={buildSummary} />
-                    <PrintButton />
                   </div>
                 }
               >
@@ -216,9 +221,19 @@ export default function QuarterlyTaxCalculator() {
                   <motion.div
                     className="h-full rounded-full bg-accent"
                     initial={{ width: 0 }}
-                    animate={{ width: `${Math.min(100, Math.max(0, (result.totalTax / Math.max(result.incomeBase, 1)) * 100))}%` }}
+                    animate={{ width: `${taxSharePct}%` }}
                     transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
                   />
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-navy-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+                    <span className="tnum font-medium text-navy-600">{taxSharePct.toFixed(1)}%</span> tax
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-navy-200" aria-hidden />
+                    <span className="tnum font-medium text-navy-600">{(100 - taxSharePct).toFixed(1)}%</span> kept
+                  </span>
                 </div>
                 <p className="mt-1.5 text-[11px] text-navy-400">
                   Effective tax rate on self-employment income:{" "}
@@ -234,21 +249,22 @@ export default function QuarterlyTaxCalculator() {
                   <ResultRow
                     label="Self-employment tax"
                     hint="15.3% on 92.35% of profit"
-                    value={fmtUSD(result.seTax)}
+                    value={fmtUSD(result.parts[0])}
                   />
                   {result.ssPortion > 0 && result.medicarePortion > 0 && (
                     <div className="flex justify-between py-1 pl-3 text-[11px] text-navy-400">
                       <span>Social Security {ssCapped ? "(wage-base capped)" : ""} + Medicare</span>
                       <span className="tnum">
-                        {fmtUSD(result.ssPortion)} + {fmtUSD(result.medicarePortion)}
+                        {fmtUSD(result.seSplit[0])} + {fmtUSD(result.seSplit[1])}
                       </span>
                     </div>
                   )}
-                  <ResultRow label="Federal income tax" hint="after 50% SE deduction + std. deduction" value={fmtUSD(result.federal.federalTax)} />
-                  <ResultRow label={`State income tax — ${state.name}`} value={fmtUSD(result.stateRes.stateTax)} />
-                  <ResultRow label="Total estimated annual tax" value={fmtUSD(result.totalTax)} tone="accent" />
+                  <ResultRow label="Federal income tax" hint="after 50% SE deduction + std. deduction" value={fmtUSD(result.parts[1])} />
+                  <ResultRow label={`State income tax — ${state.name}`} value={fmtUSD(result.parts[2])} />
+                  <ResultRow label="Total estimated annual tax" value={fmtUSD(result.parts[0] + result.parts[1] + result.parts[2])} tone="accent" />
                   <ResultRow label="Per-quarter payment (÷ 4)" value={fmtUSD(result.quarterly)} tone="accent" />
                 </div>
+                <p className="mt-2.5 text-[11px] text-navy-400">Figures rounded to the nearest dollar.</p>
                 <p className="mt-3 rounded-lg bg-navy-50 px-3.5 py-2.5 text-xs leading-relaxed text-navy-600 dark:bg-navy-100">
                   Safe harbor: pay at least <strong className="font-semibold">90% of this year&apos;s</strong> tax
                   or <strong className="font-semibold">100% of last year&apos;s</strong> (110% if AGI &gt; $150k)

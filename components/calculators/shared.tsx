@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Link2, Loader2, Printer } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, Link2, Loader2, Printer } from "lucide-react";
 import { STATES } from "@/data/taxData2026";
 
 const secondaryBtnClass =
@@ -91,9 +91,54 @@ interface MoneyInputProps {
   max?: number;
   step?: number;
   prefix?: string;
+  decimals?: number;
 }
 
-export function MoneyInput({ id, label, value, onChange, min = 0, max, step = 1000, prefix = "$" }: MoneyInputProps) {
+const groupInteger = (intPart: string): string => {
+  const stripped = intPart.replace(/^0+(?=\d)/, "");
+  return (stripped || "0").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+};
+
+const toEditable = (v: number, decimals: number): string => {
+  if (!Number.isFinite(v)) return "";
+  if (decimals <= 0) return groupInteger(String(Math.round(v)));
+  const [intPart, fracPart = ""] = Math.abs(v).toFixed(decimals).split(".");
+  const frac = fracPart.replace(/0+$/, "");
+  const sign = v < 0 ? "-" : "";
+  return frac ? `${sign}${groupInteger(intPart)}.${frac}` : `${sign}${groupInteger(intPart)}`;
+};
+
+export function MoneyInput({ id, label, value, onChange, min = 0, prefix = "$", decimals = 0 }: MoneyInputProps) {
+  const [text, setText] = useState(() => toEditable(value, decimals));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) setText(toEditable(value, decimals));
+  }, [value, decimals, focused]);
+
+  const handleChange = (raw: string) => {
+    let cleaned = raw.replace(/[^\d.]/g, "");
+    if (decimals <= 0) {
+      cleaned = cleaned.split(".")[0] ?? "";
+    } else {
+      const dot = cleaned.indexOf(".");
+      if (dot !== -1) {
+        const intPart = cleaned.slice(0, dot);
+        const fracRaw = cleaned.slice(dot + 1).replace(/\./g, "");
+        const frac = fracRaw.slice(0, decimals);
+        cleaned = fracRaw.length > 0 ? `${intPart}.${frac}` : `${intPart}.`;
+      }
+    }
+    let display = "";
+    if (cleaned !== "") {
+      const [intPart, fracPart] = cleaned.split(".");
+      display = fracPart === undefined ? groupInteger(intPart) : `${groupInteger(intPart)}.${fracPart}`;
+    }
+    setText(display);
+    const n = Number(cleaned);
+    onChange(Number.isFinite(n) ? Math.max(min, n) : min);
+  };
+
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-navy-700">
@@ -105,14 +150,14 @@ export function MoneyInput({ id, label, value, onChange, min = 0, max, step = 10
         </span>
         <input
           id={id}
-          type="number"
-          inputMode="numeric"
+          type="text"
+          inputMode={decimals > 0 ? "decimal" : "numeric"}
+          autoComplete="off"
           className="no-spinner w-full rounded-lg border border-line bg-white py-3 pl-8 pr-3.5 text-base font-medium text-navy-900 shadow-sm transition-all duration-200 focus:border-indigo focus:outline-none focus:ring-2 focus:ring-indigo/30 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/30"
-          value={Number.isFinite(value) ? value : 0}
-          min={min}
-          max={max}
-          step={step}
-          onChange={(e) => onChange(Math.max(min, Number(e.target.value) || 0))}
+          value={text}
+          onChange={(e) => handleChange(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
         />
       </div>
     </div>
@@ -205,21 +250,100 @@ export function CopySummaryButton({ getText, label = "Copy summary" }: CopySumma
   );
 }
 
-interface PrintButtonProps {
+interface PdfPrintButtonProps {
+  onGenerate: () => Promise<void>;
   label?: string;
 }
 
-export function PrintButton({ label = "Print / PDF" }: PrintButtonProps) {
+const splitBtnClass =
+  "inline-flex shrink-0 items-center gap-1.5 bg-card px-3 py-1.5 text-xs font-semibold text-navy-900 transition-colors hover:bg-navy-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40 disabled:cursor-wait disabled:opacity-60 print:hidden dark:hover:bg-slate-800";
+
+export function PdfPrintButton({ onGenerate, label = "Download / Print PDF" }: PdfPrintButtonProps) {
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const download = async () => {
+    setOpen(false);
+    setLoading(true);
+    try {
+      await onGenerate();
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const menuItemClass =
+    "flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-navy-700 transition-colors hover:bg-navy-50 focus:outline-none focus-visible:bg-navy-50 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800";
+
   return (
-    <button
-      type="button"
-      onClick={() => window.print()}
-      className={secondaryBtnClass}
-      aria-label="Print this page or save it as a PDF"
-    >
-      <Printer className="h-3.5 w-3.5" aria-hidden />
-      {label}
-    </button>
+    <div ref={rootRef} className="relative inline-flex">
+      <div className="inline-flex overflow-hidden rounded-lg border border-line bg-card shadow-sm">
+        <button
+          type="button"
+          disabled={loading}
+          onClick={download}
+          className={`${splitBtnClass} rounded-l-lg`}
+          aria-label="Download a PDF report of this calculation"
+        >
+          {loading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+          ) : (
+            <Download className="h-3.5 w-3.5" aria-hidden />
+          )}
+          {loading ? "Generating…" : label}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className={`${splitBtnClass} rounded-r-lg border-l border-line px-2`}
+          aria-label="More PDF and print options"
+          aria-haspopup="menu"
+          aria-expanded={open}
+        >
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+      </div>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 z-30 mt-1.5 w-48 overflow-hidden rounded-lg border border-line bg-card py-1 shadow-lg print:hidden dark:shadow-none"
+        >
+          <button type="button" role="menuitem" onClick={download} className={menuItemClass}>
+            <Download className="h-3.5 w-3.5 text-navy-400" aria-hidden />
+            Download PDF report
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              window.print();
+            }}
+            className={menuItemClass}
+          >
+            <Printer className="h-3.5 w-3.5 text-navy-400" aria-hidden />
+            Print this page
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

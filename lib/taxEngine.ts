@@ -361,3 +361,32 @@ export const fmtUSD = (n: number, opts?: { compact?: boolean }): string =>
 
 export const fmtPct = (n: number, digits = 1): string =>
   `${(n * 100).toFixed(digits)}%`;
+
+// Round a set of non-negative values to whole dollars so the displayed parts
+// sum exactly to the rounded total (largest-remainder allocation). Keeps
+// breakdown line items consistent with the displayed total.
+export function roundedParts(values: number[], target?: number): number[] {
+  const nums = values.map((v) => (Number.isFinite(v) && v > 0 ? v : 0));
+  if (nums.length === 0) return [];
+  const goal = Math.max(0, Math.round(target ?? nums.reduce((a, b) => a + b, 0)));
+  const floors = nums.map((v) => Math.floor(v));
+  const out = [...floors];
+  let remainder = goal - floors.reduce((a, b) => a + b, 0);
+  const order = nums
+    .map((v, i) => ({ i, frac: v - floors[i] }))
+    .sort((a, b) => b.frac - a.frac);
+  let k = 0;
+  while (remainder > 0) {
+    out[order[k % order.length].i] += 1;
+    remainder -= 1;
+    k += 1;
+  }
+  while (remainder < 0) {
+    let idx = 0;
+    for (let i = 1; i < out.length; i++) if (out[i] > out[idx]) idx = i;
+    if (out[idx] <= 0) break;
+    out[idx] -= 1;
+    remainder += 1;
+  }
+  return out;
+}
