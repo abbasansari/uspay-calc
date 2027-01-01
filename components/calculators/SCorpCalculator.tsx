@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { BadgeCheck, Briefcase, UserRound } from "lucide-react";
+import { BadgeCheck, Briefcase, ShieldCheck, UserRound } from "lucide-react";
 import { FILING_STATUSES, FilingStatus, STATE_CODES, stateByCode } from "@/data/taxData2026";
 import {
   calcTakeHome,
@@ -202,6 +202,11 @@ export default function SCorpCalculator() {
           transition={{ duration: 0.35, delay: 0.05, ease: [0.23, 1, 0.32, 1] }}
           className="space-y-4"
         >
+          <p className="flex items-start gap-1.5 px-1 text-xs leading-relaxed text-navy-400">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+            100% private — runs locally in your browser. Nothing is stored.
+          </p>
+
           <Card title="Business Income" subtitle="Revenue and deductible expenses">
             <div className="space-y-4">
               <MoneyInput id="sc-revenue" label="Annual Gross Revenue" value={revenue} onChange={(v) => setParam("revenue", String(v))} step={5000} />

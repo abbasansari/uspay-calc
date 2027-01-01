@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Home, TrendingUp, Wallet } from "lucide-react";
+import { ArrowRight, Home, ShieldCheck, TrendingUp, Wallet } from "lucide-react";
 import { FILING_STATUSES, FilingStatus, STATE_CODES, stateByCode } from "@/data/taxData2026";
 import { calcRelocation, fmtUSD, fmtPct } from "@/lib/taxEngine";
 import { enumParam, numParam, optionalNumParam, useUrlParams } from "@/lib/useUrlParams";
@@ -176,6 +176,11 @@ export default function RelocationCalculator() {
           transition={{ duration: 0.35, delay: 0.05, ease: [0.23, 1, 0.32, 1] }}
           className="space-y-4"
         >
+          <p className="flex items-start gap-1.5 px-1 text-xs leading-relaxed text-navy-400">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+            100% private — runs locally in your browser. Nothing is stored.
+          </p>
+
           <Card title="Income & Profile" subtitle="Salary and filing status">
             <MoneyInput id="rel-income" label="Annual Gross Income" value={income} onChange={(v) => setParam("income", String(v))} step={5000} />
             <div className="mt-4">
