@@ -39,7 +39,7 @@ export default function Navbar() {
 
   return (
     <header className="glass sticky top-0 z-50 border-b border-hairline">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Link
           href="/"
           className="flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo"
@@ -65,7 +65,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav aria-label="Calculators" className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
+        <nav aria-label="Calculators" className="hidden min-w-0 flex-1 items-center justify-center gap-2 xl:flex">
           {TOOLS.map((tool) => {
             const active = pathname.startsWith(tool.href);
             return (
@@ -110,7 +110,7 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-2 xl:ml-0">
           <ThemeToggle />
           {/* Hamburger — mobile only */}
           <button
@@ -119,7 +119,7 @@ export default function Navbar() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-card text-navy-700 shadow-sm transition-all duration-200 hover:border-navy-300 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo md:hidden"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-card text-navy-700 shadow-sm transition-all duration-200 hover:border-navy-300 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo xl:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -147,7 +147,7 @@ export default function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
               onClick={() => setOpen(false)}
-              className="fixed inset-0 top-16 z-40 bg-navy-950/40 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 top-16 z-40 bg-navy-950/40 backdrop-blur-sm xl:hidden"
               aria-hidden
             />
             <motion.nav
@@ -157,7 +157,7 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-              className="absolute inset-x-0 top-full z-50 border-b border-hairline bg-card px-4 pb-4 pt-2 shadow-lg md:hidden"
+              className="absolute inset-x-0 top-full z-50 border-b border-hairline bg-card px-4 pb-4 pt-2 shadow-lg xl:hidden"
             >
               <ul className="space-y-1">
                 {ALL_LINKS.map((link, i) => {
