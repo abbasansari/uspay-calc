@@ -65,7 +65,7 @@ export default function AdSlot({ slot, className = "" }: { slot: AdSlotKey; clas
   if (!config || !visible) return null;
 
   return (
-    <div className={className} role="complementary" aria-label="Advertisement">
+    <div className={`print:hidden ${className}`} role="complementary" aria-label="Advertisement">
       <ins
         ref={insRef}
         className="adsbygoogle block"

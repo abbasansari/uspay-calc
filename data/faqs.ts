@@ -38,6 +38,44 @@ export const SCORP_FAQS: FaqEntry[] = [
   },
 ];
 
+export const QUARTERLY_FAQS: FaqEntry[] = [
+  {
+    q: "How much should I set aside for quarterly taxes?",
+    a: "A common rule of thumb is 25–35% of net self-employment profit for federal self-employment + income tax, plus your state's rate. This calculator computes a more precise figure using actual 2026 brackets, the 92.35% SE tax base, the 50% SE tax deduction, and your state — then divides by four.",
+  },
+  {
+    q: "What happens if I underpay my quarterly estimated taxes?",
+    a: "The IRS charges an underpayment penalty — essentially interest on the shortfall — even if you get a refund at filing. You avoid it by paying at least 90% of your current-year tax or 100% of your prior-year tax (110% if your AGI exceeded $150k), spread across the four quarterly deadlines.",
+  },
+  {
+    q: "When are quarterly estimated tax payments due?",
+    a: "For the 2026 tax year, Form 1040-ES payments are due April 15, June 15, and September 15, 2026, with the final payment due January 15, 2027. If a deadline falls on a weekend or holiday, the IRS moves it to the next business day.",
+  },
+  {
+    q: "Does the Social Security wage base cap affect my estimate?",
+    a: "Yes. Self-employment tax is 15.3% on 92.35% of profit, but the 12.4% Social Security portion only applies up to the annual wage base ($176,100 in the codebase's 2026 constants; the real cap is adjusted yearly). Above the cap, only the 2.9% Medicare portion applies — so very high earners pay a lower effective SE rate.",
+  },
+];
+
+export const HOURLY_FAQS: FaqEntry[] = [
+  {
+    q: "What is a good effective tax rate for freelancers?",
+    a: "Many sole proprietors land between 25–35% once you combine self-employment tax (~15.3% on 92% of profit) with federal and state income tax. The calculator defaults to 30% — adjust it if you know your bracket, or use last year's effective rate as a starting point.",
+  },
+  {
+    q: "Why do freelancers charge more than their desired salary?",
+    a: "Your hourly rate must cover four things at once: take-home pay, business expenses, benefits (health insurance is often $500–$1,500+/month for self-employed coverage), and taxes. On top of that, billable hours are only part of your working week — the vacation/unpaid-weeks input accounts for non-billable time.",
+  },
+  {
+    q: "How many billable hours should I assume per week?",
+    a: "Most freelancers can realistically bill 20–30 hours per week after admin, sales, and professional development. 30 is a common planning figure; drop it if you spend significant time on non-billable work.",
+  },
+  {
+    q: "Should I charge a day rate instead of hourly?",
+    a: "Day rates (roughly 8× your hourly rate) simplify quoting for clients and protect you when tasks run long. The calculator shows both — pick whichever your clients respond to better.",
+  },
+];
+
 export const RELOC_FAQS: FaqEntry[] = [
   {
     q: "Which states have no income tax?",

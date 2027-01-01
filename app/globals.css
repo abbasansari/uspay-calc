@@ -188,6 +188,20 @@ input.no-spinner {
   color: #f8fafc;
 }
 
+/* Print: hide chrome and interactive controls so results print cleanly */
+@media print {
+  header,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

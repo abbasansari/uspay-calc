@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Link2, Loader2 } from "lucide-react";
+import { Check, Copy, Download, Link2, Loader2, Printer } from "lucide-react";
 import { STATES } from "@/data/taxData2026";
 
 const secondaryBtnClass =
-  "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-navy-900 shadow-sm transition-colors hover:bg-navy-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40 disabled:cursor-wait disabled:opacity-60 dark:hover:bg-slate-800";
+  "inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-navy-900 shadow-sm transition-colors hover:bg-navy-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo/40 disabled:cursor-wait disabled:opacity-60 print:hidden dark:hover:bg-slate-800";
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -201,6 +201,24 @@ export function CopySummaryButton({ getText, label = "Copy summary" }: CopySumma
         <Copy className="h-3.5 w-3.5" aria-hidden />
       )}
       {copied ? "Copied!" : label}
+    </button>
+  );
+}
+
+interface PrintButtonProps {
+  label?: string;
+}
+
+export function PrintButton({ label = "Print / PDF" }: PrintButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => window.print()}
+      className={secondaryBtnClass}
+      aria-label="Print this page or save it as a PDF"
+    >
+      <Printer className="h-3.5 w-3.5" aria-hidden />
+      {label}
     </button>
   );
 }

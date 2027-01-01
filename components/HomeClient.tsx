@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Coins, Landmark, MapPin, MonitorSmartphone, ShieldCheck, TrendingDown } from "lucide-react";
+import { ArrowRight, CalendarClock, Clock, Coins, Landmark, MapPin, MonitorSmartphone, ShieldCheck, TrendingDown } from "lucide-react";
 import AdSlot from "@/components/ui/AdSlot";
 
 const TOOLS = [
@@ -19,6 +19,20 @@ const TOOLS = [
     title: "1099 vs W-2 / S-Corp Calculator",
     desc: "Compare sole proprietor, employee, and S-Corp structures side by side — see your exact annual savings.",
     accent: "text-indigo",
+  },
+  {
+    href: "/quarterly-tax-calculator",
+    icon: CalendarClock,
+    title: "Quarterly Estimated Tax Calculator",
+    desc: "See your self-employment tax, federal & state income tax, and exactly how much to pay each quarter to dodge IRS penalties.",
+    accent: "text-emerald-600",
+  },
+  {
+    href: "/hourly-rate-calculator",
+    icon: Clock,
+    title: "Freelance Hourly Rate Calculator",
+    desc: "Find the minimum hourly, day, and monthly retainer rate that covers taxes, expenses, benefits, and unpaid weeks.",
+    accent: "text-sky-600",
   },
   {
     href: "/relocation-calculator",
@@ -94,6 +108,20 @@ export default function HomeClient() {
           >
             State relocation pay
           </Link>
+          {" · "}
+          <Link
+            href="/quarterly-tax-calculator"
+            className="font-medium text-indigo underline-offset-4 transition-colors hover:text-indigo-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo rounded-sm"
+          >
+            Quarterly estimated tax
+          </Link>
+          {" · "}
+          <Link
+            href="/hourly-rate-calculator"
+            className="font-medium text-indigo underline-offset-4 transition-colors hover:text-indigo-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo rounded-sm"
+          >
+            Freelance hourly rate
+          </Link>
         </p>
 
         <ul className="mx-auto mt-10 flex max-w-xl flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-hairline pt-6">
@@ -109,7 +137,7 @@ export default function HomeClient() {
         </ul>
       </motion.section>
 
-      <div id="calculators" className="grid scroll-mt-24 gap-5 sm:grid-cols-3">
+      <div id="calculators" className="grid scroll-mt-24 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map((tool, i) => (
           <motion.div
             key={tool.href}

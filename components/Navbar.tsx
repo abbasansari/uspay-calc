@@ -10,6 +10,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 const TOOLS = [
   { href: "/rsu-calculator", label: "RSU & Equity" },
   { href: "/s-corp-calculator", label: "1099 vs W-2 / S-Corp" },
+  { href: "/quarterly-tax-calculator", label: "Quarterly Tax" },
+  { href: "/hourly-rate-calculator", label: "Hourly Rate" },
   { href: "/relocation-calculator", label: "Relocation" },
 ];
 

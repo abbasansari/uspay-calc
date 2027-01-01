@@ -31,6 +31,8 @@ export const metadata: Metadata = {
     "cost of living calculator",
     "take home pay",
     "AMT calculator",
+    "quarterly estimated tax calculator",
+    "freelance hourly rate calculator",
   ],
   alternates: {
     canonical: "/",

@@ -3,12 +3,14 @@
 // methodology) so first navigation paints instantly with zero layout shift.
 // Pure markup — safe in Server Components (loading.tsx) and client fallbacks.
 
-export type CalculatorVariant = "rsu" | "scorp" | "relocation";
+export type CalculatorVariant = "rsu" | "scorp" | "relocation" | "quarterly" | "hourly";
 
 const VARIANT_LABEL: Record<CalculatorVariant, string> = {
   rsu: "RSU & equity compensation",
   scorp: "1099 vs W-2 / S-Corp",
   relocation: "state relocation",
+  quarterly: "quarterly estimated tax",
+  hourly: "hourly rate",
 };
 
 interface CalculatorSkeletonProps {
@@ -320,6 +322,51 @@ function InputsColumn({ variant }: { variant: CalculatorVariant }) {
     );
   }
 
+  if (variant === "quarterly") {
+    return (
+      <div aria-hidden className="space-y-4">
+        <SkeletonCard titleClass="h-4 w-44" subtitleClass="h-3 w-56">
+          <div className="space-y-4">
+            <SkeletonField labelClass="h-3.5 w-56" />
+            <SkeletonField labelClass="h-3.5 w-40" />
+          </div>
+        </SkeletonCard>
+        <SkeletonCard titleClass="h-4 w-28" subtitleClass="h-3 w-60">
+          <div className="space-y-4">
+            <div>
+              <Bar className="mb-1.5 h-3.5 w-24" />
+              <SkeletonSegmented widths={["w-16", "w-20", "w-14"]} />
+            </div>
+            <SkeletonField labelClass="h-3.5 w-16" />
+          </div>
+        </SkeletonCard>
+        <AdSkeleton />
+      </div>
+    );
+  }
+
+  if (variant === "hourly") {
+    return (
+      <div aria-hidden className="space-y-4">
+        <SkeletonCard titleClass="h-4 w-36" subtitleClass="h-3 w-52">
+          <div className="space-y-4">
+            <SkeletonField labelClass="h-3.5 w-44" />
+            <SkeletonField labelClass="h-3.5 w-48" />
+            <SkeletonField labelClass="h-3.5 w-52" />
+          </div>
+        </SkeletonCard>
+        <SkeletonCard titleClass="h-4 w-36" subtitleClass="h-3 w-60">
+          <div className="space-y-5">
+            <SkeletonSlider />
+            <SkeletonSlider />
+            <SkeletonSlider />
+          </div>
+        </SkeletonCard>
+        <AdSkeleton />
+      </div>
+    );
+  }
+
   // relocation
   return (
     <div aria-hidden className="space-y-4">
@@ -440,6 +487,78 @@ function ResultsColumn({ variant }: { variant: CalculatorVariant }) {
             <div className="h-64 sm:h-80">
               <ChartSkeleton />
             </div>
+          </SkeletonCard>
+        </>
+      )}
+
+      {variant === "quarterly" && (
+        <>
+          <SkeletonCard
+            titleClass="h-4 w-48"
+            subtitleClass="h-3 w-56"
+            right={
+              <div className="flex items-center gap-2">
+                <Bar className="h-6 w-24 rounded-full" />
+                <Bar className="h-8 w-28 rounded-lg" />
+              </div>
+            }
+          >
+            <TakeawayPanel>
+              <Bar className="h-10 w-44 max-w-full" />
+              <Bar className="mt-2.5 h-3.5 w-60 max-w-full" />
+            </TakeawayPanel>
+          </SkeletonCard>
+          <SkeletonCard titleClass="h-4 w-36" subtitleClass="h-3 w-52">
+            <ResultRows count={5} />
+          </SkeletonCard>
+          <SkeletonCard titleClass="h-4 w-44" subtitleClass="h-3 w-56">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="rounded-lg border border-hairline bg-navy-50/60 px-3 py-2.5">
+                  <Bar className="h-2.5 w-14" />
+                  <Bar className="mt-1.5 h-3.5 w-12" />
+                  <Bar className="mt-1 h-5 w-20" />
+                </div>
+              ))}
+            </div>
+          </SkeletonCard>
+        </>
+      )}
+
+      {variant === "hourly" && (
+        <>
+          <SkeletonCard
+            titleClass="h-4 w-52"
+            subtitleClass="h-3 w-60"
+            right={
+              <div className="flex items-center gap-2">
+                <Bar className="h-6 w-24 rounded-full" />
+                <Bar className="h-8 w-28 rounded-lg" />
+              </div>
+            }
+          >
+            <TakeawayPanel>
+              <Bar className="h-10 w-48 max-w-full" />
+              <Bar className="mt-2.5 h-3.5 w-64 max-w-full" />
+            </TakeawayPanel>
+          </SkeletonCard>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-xl border border-hairline bg-card p-4">
+                <Bar className="h-3 w-20" />
+                <Bar className="mt-2 h-7 w-28" />
+                <Bar className="mt-1.5 h-2.5 w-24" />
+              </div>
+            ))}
+          </div>
+          <SkeletonCard titleClass="h-4 w-32" subtitleClass="h-3 w-56">
+            <div className="mb-3 flex h-3 w-full animate-pulse gap-1 overflow-hidden rounded-full bg-navy-100 motion-reduce:animate-none">
+              <div className="h-full w-2/5 rounded-l-full bg-indigo/70" />
+              <div className="h-full w-1/5 bg-navy-300/70" />
+              <div className="h-full w-1/5 bg-navy-400/50" />
+              <div className="h-full flex-1 rounded-r-full bg-amber-400/70" />
+            </div>
+            <ResultRows count={4} />
           </SkeletonCard>
         </>
       )}
